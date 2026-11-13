@@ -25,4 +25,5 @@ yangjing-site.iml
 target/
 themes/hueman/.git/
 .metals/
+.temp/
 
