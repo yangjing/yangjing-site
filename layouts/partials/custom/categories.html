@@ -1,0 +1,13 @@
+{{- /* 文章页右栏顶部的分类导航：文章数前 10 的分类以胶囊展示，其余进「全部」。 */ -}}
+{{- $current := slice -}}
+{{- range $.Params.categories -}}{{- $current = $current | append (lower .) -}}{{- end -}}
+<nav class="site-categories" aria-label="分类">
+  <h2 class="toc-title"><span>分类</span><a class="site-categories-all" href="{{ (.Site.GetPage "/categories").RelPermalink }}">全部</a></h2>
+  <ul class="site-categories-list">
+    {{- range first 10 .Site.Taxonomies.categories.ByCount -}}
+      <li>
+        <a href="{{ .Page.RelPermalink }}"{{ if in $current (lower .Page.Title) }} aria-current="true"{{ end }}>{{ .Page.LinkTitle }}<span class="site-categories-count">{{ len .Pages }}</span></a>
+      </li>
+    {{- end -}}
+  </ul>
+</nav>

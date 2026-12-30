@@ -1,0 +1,79 @@
+# Hugo 站点配置 — FixIt 主题参数以 themes/FixIt/hugo.toml 为默认，这里只写覆盖项
+title: 杨景的个人站点
+baseURL: https://yangjing.github.io/
+defaultContentLanguage: zh-cn
+locale: zh-CN
+hasCJKLanguage: true
+enableRobotsTXT: true
+enableEmoji: true
+enableGitInfo: false
+copyright: 杨景
+mainSections: [blog]
+# FixIt 1.0 的作者归档页对中文署名有 bug（主题告警），先关闭。
+taxonomies:
+  category: categories
+  tag: tags
+
+outputs:
+  _merge: deep
+  home: [html, rss, archives, search]
+  page: [html, markdown]
+  section: [html, rss]
+  taxonomy: [html]
+  term: [html, rss]
+theme: FixIt
+
+permalinks:
+  _merge: deep
+  page:
+    blog: ':year/:month/:day/:slug/'
+
+markup:
+  _merge: deep
+  goldmark:
+    renderer:
+      unsafe: true
+    parser:
+      attribute:
+        block: true
+
+params:
+  version: 1.0.0-rc.5
+  description: 杨景的个人站点，Rust/Java/BigData/ML
+  keywords: [rust, java, ml, bigdata]
+  default_theme: auto
+  date_format: 2006-01-02
+  author_archive: false
+  author:
+    name: 杨景
+    link: https://github.com/yangjing
+  footer:
+    since: 2010
+  page:
+    width: wide
+  breadcrumb:
+    enable: true
+    sticky: false
+    show_home: true
+    capitalize: false
+  navigation:
+    reverse: false
+  archive:
+    date_format: 2006-01-02
+  custom_partials:
+    post_toc_before: [custom/categories]
+    assets: [custom/style]
+
+module:
+  mounts:
+    - source: content
+      target: content
+    - source: layouts
+      target: layouts
+    - source: static
+      target: static
+    # 图片与附件继续放在 source/ 下，文章里的 /img/... 链接保持不变。
+    - source: source/img
+      target: static/img
+    - source: source/files
+      target: static/files

@@ -27,3 +27,8 @@ themes/hueman/.git/
 .metals/
 .temp/
 
+
+# Hugo / OINK
+/public/
+/resources/
+.hugo_build.lock

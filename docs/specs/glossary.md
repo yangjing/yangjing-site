@@ -4,7 +4,7 @@
 | --- | --- |
 | Status | Active |
 | 生效日期 | 2026-08-15 |
-| 适用范围 | `source/_posts/` 中新建及修改的文章正文、标题、frontmatter |
+| 适用范围 | `content/blog/` 中新建及修改的文章正文、标题、frontmatter（2026-12 前位于 `source/_posts/`） |
 | 不适用 | 已发布旧文不回溯改写；代码块、命令行、路径、包名、API 字段名、tag 保留技术原样 |
 | 读者 | 为本站撰稿的作者与 AI Agent（Claude Code / ZCode 等） |
 
@@ -94,7 +94,7 @@
 ## 5. 文件名与 frontmatter
 
 - 文件名：`YYYY-MM-DD-标题连字符分词.md`；专名保留大小写（Rust、gRPC）；点号省略（Next.js → Next-js）；标题内冒号用全角「：」。
-- frontmatter 遵循 `scaffolds/post.md`：title、date、category、tags；tags 一律小写。
+- frontmatter 遵循 `.agents/skills/doc-writer-style.overlay.md`：title、date、categories、tags；tags 一律小写。
 
 ## 6. 参考来源
 

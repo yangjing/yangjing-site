@@ -1,0 +1,46 @@
+// 站点自定义样式：右栏「分类」导航（胶囊）。
+.site-categories {
+  margin-bottom: 0.5rem;
+
+  .site-categories-all {
+    margin-left: auto;
+    font-size: 0.8em;
+    font-weight: normal;
+    opacity: 0.6;
+
+    &:hover {
+      opacity: 1;
+    }
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    padding-left: 0;
+    margin: 0.25rem 0 0;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    padding: 0.15rem 0.6rem;
+    font-size: 0.85em;
+    line-height: 1.5;
+    border: 1px solid light-dark(#d1d9e0b3, #3d444db3);
+    border-radius: 1rem;
+    color: inherit;
+
+    &:hover,
+    &[aria-current="true"] {
+      border-color: currentColor;
+    }
+  }
+
+  .site-categories-count {
+    font-size: 0.85em;
+    opacity: 0.55;
+  }
+}
