@@ -2,18 +2,13 @@
 title: AI 时代的微信小程序开发
 date: '2026-10-10 17:30:00'
 url: 2026/10/10/AI-时代的微信小程序开发/
-categories:
-  - work
-tags:
-  - wechat
-  - miniprogram
-  - skyline
-  - ai
+categories: [work]
+tags: [wechat, miniprogram, skyline, ai]
 ---
 
-八月以来做了三个微信小程序：聚会游戏"该你啦"、工具合集"河图工具箱"、报名工具"某某报名"。技术栈一模一样：原生小程序、TypeScript strict、Skyline 渲染。没有 uni-app，没有 Taro，npm 运行时依赖是零。
+八月以来做了三个微信小程序：聚会游戏“该你啦”、工具合集“河图工具箱”、报名工具“XX报名”。技术栈一模一样：原生小程序、TypeScript strict、Skyline 渲染。没有 uni-app，没有 Taro，npm 运行时依赖是零。
 
-其中某某报名，25 个页面加一个 Rust 后端，从竞品调研到写完只用了两天，29 个提交。写完也没停：隔天投票玩法又添两页，落笔时已经滚到第 39 个提交。倒回两年前，不开框架这么干会被当成自讨苦吃。这篇文章把"为什么这么选"和"AI 具体怎么干"摊开讲讲。
+其中XX报名，25 个页面加一个 Rust 后端，从竞品调研到写完只用了两天，27 个提交。倒回两年前，不开框架这么干会被当成自讨苦吃。这篇文章把“为什么这么选”和“AI 具体怎么干”摊开讲讲。
 
 ## Skyline 和 WebView 差在哪
 
@@ -23,15 +18,15 @@ tags:
 
 WebView 的好处是白捡几十年浏览器积累：CSS 全集、页面滚动、表单控件，拿来就用。代价也摆在那里，官方文档的诊断很准确：JS 逻辑、DOM 构建、CSS 解析、布局、绘制全在同一线程，JS 一忙，渲染就卡。再算上每页一个 WebView 的内存账，长列表一滑就露馅。
 
-[Skyline](https://developers.weixin.qq.com/miniprogram/dev/framework/runtime/skyline/introduction.html) 是微信自己写的另一条渲染管线。布局、绘制、合成由一条独立的渲染线程完成，不经过 WebView，思路接近 Flutter 而不是浏览器。配套的新组件框架叫 glass-easel，还有一套 worklet 机制，让动画代码直接跑在渲染线程上，不用再跨线程传数据。
+[Skyline](https://developers.weixin.qq.com/miniprogram/dev/framework/runtime/skyline/introduction.html) 是微信自己写的另一条渲染管线。布局、绘制、合成由 C++ 实现的独立渲染线程完成，不经过 WebView，思路接近 Flutter 而不是浏览器。配套的新组件框架叫 glass-easel，还有一套 worklet 机制，让动画代码直接跑在渲染线程上，不用再跨线程传数据。
 
 体感差别是真实的。真机上对比过，Skyline 的启动明显快，WebView 下长列表时不时的顿挫没有了。没做精确的 benchmark，这里只有体感，但三个项目我全量上了 Skyline，没有留一页在 WebView。
 
-它不是"更快的 WebView"，是一套子集。官方文档写了部分限制，剩下的坑是踩出来的，这几个都真踩过：
+它不是“更快的 WebView”，是一套子集。官方文档写了部分限制，剩下的坑是踩出来的，这几个都真踩过：
 
-**不支持原生导航栏。** `window.navigationStyle` 必须是 custom，返回按钮、标题、胶囊对齐，全要自己画。两个项目里各有一个 nav-bar 组件，状态栏高度、`wx.getMenuButtonBoundingClientRect()` 这些公式写一次就够，但你不写它就没有。
+**不支持原生导航栏。** `window.navigationStyle` 必须是 custom，返回按钮、标题、胶囊对齐全要自己画。两个项目里各有一个 nav-bar 组件，状态栏高度、`wx.getMenuButtonBoundingClientRect()` 这些公式写一次就够，但你不写它就没有。
 
-**页面全局滚动没了。** Skyline 页面默认不滚，每个页面自己放 `scroll-view type="list"`，还得给确定的高度。这里有个真机才看得出的坑：min-height 链条下 Skyline 不布局滚动子节点，WebView 下能解析，所以"Skyline 白屏"的 bug 十有八九是高度链断了。两个项目的页面骨架都是同一套：
+**页面全局滚动没了。** Skyline 页面默认不滚，每个页面自己放 `scroll-view type="list"`，还得给确定的高度。这里有个真机才看得出的坑：min-height 链条下 Skyline 不布局滚动子节点，WebView 下能解析，所以“Skyline 白屏”的 bug 十有八九是高度链断了。两个项目的页面骨架都是同一套：
 
 ```css
 /* app.wxss：Skyline 页面骨架 */
@@ -39,11 +34,11 @@ WebView 的好处是白捡几十年浏览器积累：CSS 全集、页面滚动�
 .page-scroll { flex: 1; min-height: 0; }
 ```
 
-**CSS 是子集。** `:active` 伪类不在支持表上，按压态要用 `hover-class` 注入；属性选择器、`clip-path` 没有。某某报名的主题切换本来想走属性选择器，改成了类选择器；伪元素也一并不碰，分隔线老老实实放一个真的 view。z-index 也只在同层级节点间有效，没有 Web 那套层叠上下文，浮层想盖住 tabBar，要么把浮层梯子设计成同级节点分层，要么在弹层打开时干脆把整条 tabBar 隐藏掉。
+**CSS 是子集。** `:active` 伪类不支持，按压态要用 `hover-class` 注入；`::before`/`::after`、`clip-path`、属性选择器统统没有。XX报名的主题切换本来想走属性选择器，改成了类选择器；分隔线不能用伪元素，就老老实实放一个真的 view。z-index 也只在同层级节点间有效，没有 Web 那套层叠上下文，浮层想盖住 tabBar，要么把浮层梯子设计成同级节点分层，要么在弹层打开时干脆把整条 tabBar 隐藏掉。
 
 **自定义 tabBar 两条暗坑。** Skyline 下框架不再代为固定底部，`position: fixed` 要自己声明，忘了整条栏就渲染进页面流顶部；tabBar 宿主容器默认 `pointer-events: none` 且被子节点继承，不显式补 `auto`，整条栏点击全穿透。第二条模拟器里一切正常，真机上按钮全死。
 
-**回退机制是暗雷。** 低版本基础库或配置不满足时，Skyline 会静默回退 WebView。更隐蔽的一层是灰度：官方默认让发布版经 We 分析的 AB 实验放量，app.json 不写 `disableABTest`，线上默认就是 WebView 在跑。河图工具箱有阵子真机截图分享批量失败，排查半天根因是这个：真机在 WebView 态，截图 API 必败，而开发者工具没有实验机制、恒走 Skyline，模拟器于是一直全绿。`disableABTest` 加 `sdkVersionBegin` 钉死配置之后，那台手机仍是 WebView——它还被"开发调试 > Switch Render"强切过 WebView，这个状态跨版本保留，手动切回才算完。
+**回退机制是暗雷。** 低版本基础库或配置不满足时，Skyline 会静默回退 WebView，还可能被微信的 AB 实验分进回退组。河图工具箱有阵子真机截图分享批量失败，排查半天，根因是那台手机被 AB 分到 WebView 回退组，截图 API 在 WebView 下必败。最后在 app.json 里 `disableABTest` 加 `sdkVersionBegin` 强制钉死 Skyline 才了事。
 
 这些坑加起来劝退过不少人。我的判断是：Skyline 已经过了能用的临界点。该你啦用它过审上线，河图工具箱 44 个页面跑了几个星期，渲染层没再出过事故。代价是一次性的（导航栏、页面骨架、CSS 写法习惯），收益是每一屏持续收利息。
 
@@ -67,17 +62,17 @@ WebView 的好处是白捡几十年浏览器积累：CSS 全集、页面滚动�
 
 ## AI 具体是怎么把活干完的
 
-以某某报名为例，两天 29 个提交，拆开看流程是这样的：
+以XX报名为例，两天 27 个提交，拆开看流程是这样的：
 
-1. 竞品调研：computer-use 驱动电脑端的微信客户端，直接打开竞品小程序逐页点击走查，产出带截图的调研报告
-2. 领域规格：12 个聚合根，proto 和 SQL DDL 契约先行，落成文件
-3. HTML 原型：33 页可交互原型，纯 HTML，设计稿先在浏览器里过目，不满意改原型而不是改代码
+1. 竞品调研：computer-use 驱动电脑端微信客户端，打开竞品小程序逐页点击走查，产出带截图的调研报告
+2. 领域规格：14 个聚合根，proto 和 SQL DDL 契约先行，落成文件
+3. HTML 原型：27 页可交互原型，纯 HTML，设计稿先在浏览器里过目，不满意改原型而不是改代码
 4. 逐页实现：按原型落 WXML / WXSS / TS
 5. 验证：miniprogram-ci 出真机预览码，miniprogram-automator 在模拟器跑断言，最后人工真机过一遍
 
-第 1 步的产物长这样，报告和逐页截图都落盘在仓库里：
+第 1 步多说两句。小程序跑在微信里，浏览器开不了，computer-use 驱动的是电脑端微信客户端：AI 像人一样在微信里搜到竞品、点进去，一屏一屏走查，边走边截图。证据全部留在仓库的 `docs/research/`，截图按页面和流程编号，另有两份报告，一份讲产品，一份做流程推演：
 
-```sh
+```text
 ➜  research git:(main) ✗ tree
 .
 ├── images
@@ -86,33 +81,35 @@ WebView 的好处是白捡几十年浏览器积累：CSS 全集、页面滚动�
 │   ├── ......
 │   ├── 28-share-dialog.png
 │   └── 29-detail-after-map.png
-├── 调研报告-XXX报名-流程推演.md
-└── 调研报告-XXX报名.md
+├── 调研报告-XX报名-流程推演.md
+└── 调研报告-XX报名.md
 ```
 
-注意这套流程里没有一步是"对着对话框逐句要代码"。真正让它跑得快的是三份东西：
+注意这套流程里没有一步是“对着对话框逐句要代码”。真正让它跑得快的是三份东西：
 
-**AGENTS.md 体系。** 仓根、apps/miniprogram、contracts、tests 各放一份，写死纪律。比如这条："真机行为与规范冲突时，以真机为事实并停止报告（开发者工具模拟器通过不构成证据）"。这条救过我，点击失效一类的缺陷，模拟器一律不复现，没有这条纪律，AI 会拿着模拟器绿给你交差。反方向的行为差也存在：模拟器里 `wx.request` 会带上 `Origin: https://servicewechat.com`，本地后端的 CSRF 白名单不放行它，非 GET 请求全被 403，真机上却没有这回事。
+**AGENTS.md 体系。** 仓根、apps/miniprogram、contracts、tests 各放一份，写死纪律。比如这条：“真机行为与规范冲突时，以真机为事实（开发者工具模拟器通过不构成证据）”。这条救过我，点击失效一类的缺陷，模拟器一律不复现，没有这条纪律，AI 会拿着模拟器绿给你交差。反方向的行为差也存在：模拟器里 `wx.request` 会带上 `Origin: https://servicewechat.com`，本地后端的 CSRF 白名单不放行它，非 GET 请求全被 403，真机上却没有这回事。
 
-**Skyline 技能包。** `.agents/skills/` 下七个专题：overview、config、components、scroll-api、worklet、wxss、route，每个带官方文档摘录。AI 开工前加载对应技能，等于先读完了文档，WXML 和 WXSS 从第一行起就是 Skyline 的写法，不用先踩一遍 WebView 的写法再迁移。
+**Skyline 技能包。** `.agents/skills/` 下七个专题：config、components、scroll-api、worklet、wxss、route、overview，每个带官方文档摘录。AI 开工前加载对应技能，等于先读完了文档，WXML 和 WXSS 从第一行起就是 Skyline 的写法，不用先踩一遍 WebView 的写法再迁移。
 
 **栈适配层文档，这是最值钱的一份。** `wechat-miniprogram-skyline.md`，一百多行，把踩过的坑写成 RFC2119 风格的规范条款，每条带实证日期和验证通道（真机还是模拟器）。文档本身版本化管理，现在到 v5，开头就登记每一次增补和更正。
 
-它有自我纠错机制。`getTabBar` 的用法 v2 登记成"异步回调形式"，后来对官方文档复查发现是误诊，v3 里明确作废更正，改成"仅有同步签名，成员调用加判空"。`catch:tap` 不触发那条，标注的是"单例实证，待复核"，基础库或工具升级时必须复核，可能随版本修复转正或作废。规范敢写"我可能错了、这条可能过期"，AI 用起来才敢信。
+它有自我纠错机制。`getTabBar` 的用法 v2 登记成“异步回调形式”，后来对官方文档复查发现是误诊，v3 里明确作废更正，改成“仅有同步签名，成员调用加判空”。`catch:tap` 不触发那条，标注的是“单例实证，待复核”，基础库或工具升级时必须复核，可能随版本修复转正或作废。规范敢写“我可能错了、这条可能过期”，AI 用起来才敢信。
 
 文档开头是 Agent 执行协议：AI 只读命中的节、不预读全文，输出必须点名依据的条款号和跑过的门禁。结尾是一张换栈映射表，逐条标注哪些条款换平台也不用改（死按钮禁止、真机为事实），哪些要整体替换（tap 形态、tabBar 形态、scroll-view 局部滚动）。前者是原则，后者是方言，分得清清楚楚。这份文档换个项目能直接搬走。
 
 举一条真实的：
 
-> MUST 使用 `bind:tap` 加冒泡守卫（`e.target !== e.currentTarget` 时 return），不使用 `catch:tap`。catch:tap 在当前 Skyline 工具链下不触发（2026-10-09 实证）。
+> MUST 使用 `bind:tap` 加冒泡守卫（`e.target !== e.currentTarget` 时 return），不使用 `catch:tap`。catch:tap 在当前 Skyline 工具链下不触发（2026-10-09 真机实证）。
 
 这条背后的故事：导航栏返回按钮用了 `catch:tap`，模拟器好好的，真机上按钮怎么点都没反应。改成 `bind:tap` 加冒泡守卫，全仓 34 个文件一次收敛，然后当天写进栈层文档。下个项目，AI 开工第一件事读这份文档，这个坑永远不会被踩第二次。
 
-守卫本身也有讲究。遮罩和"取消"按钮共享同一个带守卫的 handler，点在按钮文案上，事件的 target 是那个子节点，守卫把它当成内层动作直接 return，按钮又死了。所以守卫只能落在遮罩自己的 handler 上，动作按钮必须独立。全仓十处同类问题按这个口径收敛，又在文档里添了一款坑。
+守卫本身也有讲究。遮罩和“取消”按钮共享同一个带守卫的 handler，点在按钮文案上，事件的 target 是那个子节点，守卫把它当成内层动作直接 return，按钮又死了。所以守卫只能落在遮罩自己的 handler 上，动作按钮必须独立。全仓十处同类问题按这个口径收敛，又在文档里添了一款坑。
 
 人的经验变成 AI 的先验，这是 AI 时代沉淀踩坑的新方式。以前踩坑写博客，读者是同行，一篇博文影响几个搜进来的人；现在踩坑写规范，读者是下一个 AI 会话，写进去它就永远不犯。博客可以慢慢写，规范必须当天写。
 
-这套东西不全是为这个项目现写的。`.agents/skills/` 里还有三个通用技能：sdd 是规格驱动开发的规范集，契约先于实现，开头五步流程的骨架就是它；doc-governance 管文档治理，审计口径漂移、批量同步术语；fusions 是我自己的 Rust 后端框架，某某报名的后端就架在它上面。整套开源在 [yangjing/skills](https://github.com/yangjing/skills)，一条 `npx skills add yangjing/skills --skill sdd` 就能装进你自己的 Agent。
+沉淀不止项目里这三份。跨项目通用的 skill 我单独维护在一个公开仓库：[github.com/yangjing/skills](https://github.com/yangjing/skills)。XX报名这轮用上了三个。
+
+**sdd** 是基于规格的开发规范集，契约先于实现，第 2 步的 14 个聚合根、proto 和 SQL DDL 契约就是按它的分册拆的。**fusions** 是我那套 Rust 后端框架 Fusion 的规范集，依赖注入、类型化数据库上下文、ConnectRPC、微信登录都收在里面，AI 写后端前先加载，省得一轮轮对话重新翻框架文档。**doc-governance** 管文档治理，审术语漂移、重复定义，批量同步收口。规范文档攒多了，人肉对口径对不动，这活就交给它。
 
 验证闭环也得自动化到位。这个栈没有构建链，tsc 只管 TS，WXML 模板没有静态检查通道，而 WXML 是整包编译：任何一个页面模板里写出 Fatal 错误（比如插值表达式里用了模板字符串），所有页面零渲染，报错文件和受害页面可以毫无关系，排障必须先看编译诊断而不是盯着当前页面。对策很朴素，写脚本 grep 全部 wxml：出现反引号、`data-` 属性名含大写字母，命中即 fail，把缺口补上。
 
@@ -128,4 +125,4 @@ Skyline 用，全量用。它已经是小程序渲染的正路，WebView 是兼�
 
 AI 开发的护城河不是 prompt 技巧，是工程沉淀。AGENTS.md、技能包、栈层规范，这些文件让每个新项目都从上个项目的踩坑记录出发，而不是从零出发。
 
-样本只有三个项目，一家之言，供参考。该你啦的联机版本在路上了，到时候再聊。
+样本只有三个项目，一家之言，供参考。
