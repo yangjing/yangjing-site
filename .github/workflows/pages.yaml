@@ -54,10 +54,15 @@ jobs:
           set -eu
           asset="dart-sass_${DART_SASS_VERSION}_linux-x64.tar.gz"
           curl -fsSLo dart-sass.tar.gz "https://github.com/sass/dart-sass/releases/download/${DART_SASS_VERSION}/${asset}"
+          tar -tzf dart-sass.tar.gz | head -20
           mkdir -p /opt/dart-sass
-          tar -xzf dart-sass.tar.gz -C /opt/dart-sass --strip-components=1
-          ln -sf /opt/dart-sass/sass /usr/local/bin/sass
-          ln -sf /opt/dart-sass/sass /usr/local/bin/dart-sass
+          tar -xzf dart-sass.tar.gz -C /opt/dart-sass
+          # 不预设压缩包的目录层级，直接定位可执行文件
+          bin=$(find /opt/dart-sass -type f -name sass | head -n 1)
+          echo "sass binary: $bin"
+          chmod +x "$bin"
+          ln -sf "$bin" /usr/local/bin/sass
+          ln -sf "$bin" /usr/local/bin/dart-sass
           sass --version
 
       - name: Build
