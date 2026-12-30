@@ -23,4 +23,4 @@
 ## Git 与发布
 
 - commit 规范见 `.agents/skills/committing/SKILL.md`（可用 `/committing`）；message 描述用中文。
-- 推送 `public/` 到 GitHub Pages 属对外发布动作，仅在作者明确要求时执行；发布流程迁移后尚未重建，执行前先与作者确认方式。
+- 发布由 `.github/workflows/pages.yaml` 完成：**GitHub 上的 `yangjing/yangjing-site` 仓库**推送到 `main` 时，Actions 构建站点并强制推送到 `yangjing/yangjing.github.io` 仓库（需 `DEPLOY_KEY` secret，见工作流文件头部说明）。注意本仓库 `origin` 是 gitee，推 gitee 不会触发发布；向 GitHub 推送 `main` 等于对外发布，仅在作者明确要求时执行。

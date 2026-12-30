@@ -1,0 +1,61 @@
+# 构建站点并发布到 GitHub Pages。
+#
+# yangjing.github.io 是用户站点，由独立仓库 yangjing/yangjing.github.io 的
+# main 分支提供（与 Hexo 时期 hexo-deployer-git 的做法相同），所以这里是把
+# 构建产物推送到那个仓库，而不是在本仓库内做 Pages 部署。
+#
+# 首次使用前的一次性配置：
+#   1. 生成一把专用密钥：ssh-keygen -t ed25519 -C "pages-deploy" -f pages_deploy
+#   2. 公钥添加为 yangjing/yangjing.github.io 仓库的 Deploy key（勾选写权限）
+#   3. 私钥全文添加为本仓库的 Actions secret，名为 DEPLOY_KEY
+#   4. 确认 yangjing/yangjing.github.io 的 Pages 来源是 main 分支
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # 主题 FixIt 是子模块，必须一并检出
+          submodules: recursive
+
+      - name: Setup Hugo
+        uses: peaceiris/setup-hugo@v3
+        with:
+          # 与本机开发环境保持同一版本
+          hugo-version: '0.173.2'
+          extended: true
+
+      - name: Build
+        run: hugo --gc --minify --cleanDestinationDir
+
+      - name: Push to yangjing.github.io
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_KEY }}
+        run: |
+          set -eu
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan github.com >> ~/.ssh/known_hosts
+          cd public
+          touch .nojekyll
+          git init -q -b main
+          git add -A
+          git -c user.name='github-actions' -c user.email='github-actions@users.noreply.github.com' \
+            commit -q -m "deploy ${GITHUB_SHA}"
+          git remote add origin git@github.com:yangjing/yangjing.github.io.git
+          git push -q --force origin main

@@ -170,7 +170,6 @@ export default function Signin() {
 
 *使用了 shadcn UI 库，完整代码见：[yangjing/grpc-microservices-with-rust/blob/main/nextjs-getting/src/app/signin/page.tsx](https://github.com/yangjing/grpc-microservices-with-rust/blob/main/nextjs-getting/src/app/signin/page.tsx)*
 
-![Signin Page](./imgs/signin-page.png)
 
 打开浏览器，访问 `http://localhost:3000/signin`，可以看到登录页面。输入邮箱、密码，点击登录按钮，可以在终端看到登录成功的信息（next.js），以及在 gRPC 后端服务中看到登录日志打印。
 
@@ -236,7 +235,6 @@ export const userClient: Client<UserDefinition> = clientFactory.create(UserDefin
 
 在使用 `clientChannel` 时，我们将其设置为空字符串，这样它将使用从浏览器中获取的 URL 地址。gRPC-WEB 在访问后端 API 时，会应用 `rewrites` 规则 `/getting.v1.User/Get` ，并由 Next.js 服务将请求代理到后端 `http://localhost:9999/getting.v1.User/Get` 地址。
 
-![image](./imgs/grpc-web-chrome-network.png)
 
 打开 chrome 控制台点击 `Network` 标签查看 `getting.v1.User/Get` 请求。期 `Content-Type` 为 `application/grpc-web+proto`，也正确的设置了 `Authorization` 为 `Bearer` 类型。
 
