@@ -17,7 +17,7 @@
 - `themes/FixIt/` 是子模块，不在其内改动；需要覆盖主题行为时放在 `layouts/`。`hugo.yaml` 影响全站渲染，改动前需作者确认；主题默认值见 `themes/FixIt/hugo.toml`。
 - 构建依赖：标准版 Hugo（`brew install hugo`）与 Dart Sass（`brew install dart-sass`）。不要切到 FixIt 0.4.x 稳定版——它的样式与新版 Dart Sass 不兼容。
 - 图片与附件仍放 `source/img/`、`source/files/`，通过 `hugo.yaml` 的 mounts 挂载，文章里用 `/img/...` 根路径引用。
-- `package.json`、`themes/hueman/`、`scaffolds/`、`source/_posts/` 是 Hexo 时期的遗留，文章正本已在 `content/blog/`；清理前不要再往 `source/_posts/` 写文章。
+- `source/` 只剩 `img/`、`files/` 两个静态资源目录，不要再往 `source/` 写文章。
 - 个人仓库：直接在 main 分支提交，无 PR 流程。
 
 ## Git 与发布

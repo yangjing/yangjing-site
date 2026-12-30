@@ -14,21 +14,14 @@
 
 .DS_Store
 Thumbs.db
-db.json
 *.log
-node_modules/
 public/
-.deploy*/
 /.idea/
 yangjing-site.iml
 /logfile
 target/
-themes/hueman/.git/
 .metals/
 .temp/
 
-
-# Hugo / OINK
-/public/
 /resources/
 .hugo_build.lock
