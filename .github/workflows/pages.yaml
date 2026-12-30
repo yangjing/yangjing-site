@@ -46,6 +46,20 @@ jobs:
           install -m 0755 hugo /usr/local/bin/hugo
           hugo version
 
+      - name: Setup Dart Sass
+        # 官方 Hugo 包已不内置 Sass 编译器，FixIt 编译样式需要 PATH 里有 dart-sass。
+        env:
+          DART_SASS_VERSION: '2.3.0' # 与本机开发环境保持同一版本
+        run: |
+          set -eu
+          asset="dart-sass_${DART_SASS_VERSION}_linux-x64.tar.gz"
+          curl -fsSLo dart-sass.tar.gz "https://github.com/sass/dart-sass/releases/download/${DART_SASS_VERSION}/${asset}"
+          mkdir -p /opt/dart-sass
+          tar -xzf dart-sass.tar.gz -C /opt/dart-sass --strip-components=1
+          ln -sf /opt/dart-sass/sass /usr/local/bin/sass
+          ln -sf /opt/dart-sass/sass /usr/local/bin/dart-sass
+          sass --version
+
       - name: Build
         run: hugo --gc --minify --cleanDestinationDir
 
